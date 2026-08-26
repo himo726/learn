@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMEIAS Learn | منصة تعلم اللغات العالمية</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Tajawal & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti for Achievements -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            400: '#818cf8',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            800: '#3730a3',
+                            900: '#312e81',
+                        },
+                        emeraldCustom: '#10b981',
+                        accent: '#f59e0b',
+                    },
+                    fontFamily: {
+                        sans: ['Tajawal', 'Inter', 'sans-serif'],
+                        latin: ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Tajawal', sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        .latin-font { font-family: 'Inter', sans-serif; }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(229, 231, 235, 0.7);
+        }
+        .dark .glass-card {
+            background: rgba(17, 24, 39, 0.85);
+            border-color: rgba(55, 65, 81, 0.7);
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.05);
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #818cf8;
+            border-radius: 9999px;
+        }
+        @keyframes pulse-subtle {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.92; transform: scale(1.02); }
+        }
+        .pulse-card { animation: pulse-subtle 4s infinite ease-in-out; }
+        .tab-btn.active {
+            background-color: #4f46e5;
+            color: #ffffff;
+            box-shadow: 0 4px 14px 0 rgba(79, 70, 229, 0.39);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-300 antialiased selection:bg-brand-500 selection:text-white">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-40 w-full glass-card border-b border-slate-200 dark:border-slate-800 shadow-sm transition-all">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            
+            <!-- Logo & Brand -->
+            <div class="flex items-center space-x-3 space-x-reverse cursor-pointer" onclick="switchTab('dashboard')">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-indigo-400 flex items-center justify-center text-white shadow-lg shadow-brand-500/30 transform hover:rotate-6 transition-transform">
+                    <i class="fa-solid fa-graduation-cap text-xl"></i>
+                </div>
+                <div>
+                    <span class="text-xl font-extrabold bg-gradient-to-r from-brand-600 via-indigo-500 to-purple-600 bg-clip-text text-transparent">SMEIAS Learn</span>
+                    <span class="block text-[10px] font-semibold tracking-wider text-slate-500 dark:text-slate-400 uppercase latin-font">Learn. Practice. Master.</span>
+                </div>
+            </div>
+
+            <!-- Stats Header Widget (Streak, XP, Level) -->
+            <div class="hidden md:flex items-center space-x-6 space-x-reverse bg-slate-100 dark:bg-slate-900/80 px-4 py-1.5 rounded-full border border-slate-200 dark:border-slate-800">
+                <!-- Streak -->
+                <div class="flex items-center space-x-2 space-x-reverse text-amber-500 font-bold" title="سلسلة الأيام المتتالية">
+                    <i class="fa-solid fa-fire text-lg animate-bounce"></i>
+                    <span id="nav-streak">0</span>
+                    <span class="text-xs text-slate-500 font-normal">أيام</span>
+                </div>
+                <div class="h-4 w-[1px] bg-slate-300 dark:bg-slate-700"></div>
+                <!-- Total XP -->
+                <div class="flex items-center space-x-2 space-x-reverse text-indigo-500 font-bold" title="إجمالي النقاط XP">
+                    <i class="fa-solid fa-bolt text-lg"></i>
+                    <span id="nav-xp">0</span>
+                    <span class="text-xs text-slate-500 font-normal">XP</span>
+                </div>
+                <div class="h-4 w-[1px] bg-slate-300 dark:bg-slate-700"></div>
+                <!-- Current Selected Language Indicator -->
+                <div class="flex items-center space-x-2 space-x-reverse text-slate-700 dark:text-slate-300 font-semibold" id="nav-active-lang-badge">
+                    <span id="nav-lang-flag" class="text-lg">🇬🇧</span>
+                    <span id="nav-lang-name" class="text-xs">الإنجليزية</span>
+                </div>
+            </div>
+
+            <!-- Right Utilities & Profile -->
+            <div class="flex items-center space-x-3 space-x-reverse">
+                <!-- Dark Mode Toggle -->
+                <button id="theme-toggle" onclick="toggleDarkMode()" class="p-2 rounded-xl text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                    <i class="fa-solid fa-moon text-lg dark:hidden"></i>
+                    <i class="fa-solid fa-sun text-lg hidden dark:block text-amber-400"></i>
+                </button>
+
+                <!-- Profile Button -->
+                <div class="relative">
+                    <button onclick="switchTab('profile')" class="flex items-center space-x-2 space-x-reverse p-1 rounded-full border-2 border-brand-500 hover:opacity-90 transition">
+                        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=150" alt="Avatar" class="w-8 h-8 rounded-full object-cover">
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Menu (Desktop & Mobile Tabs) -->
+    <nav class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-16 z-30">
+        <div class="max-w-7xl mx-auto px-4 flex items-center justify-between overflow-x-auto custom-scrollbar">
+            <div class="flex space-x-2 space-x-reverse py-2">
+                <button onclick="switchTab('dashboard')" id="tab-dashboard" class="tab-btn px-4 py-2 rounded-xl text-sm font-bold flex items-center space-x-2 space-x-reverse text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition active">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>لوحة التحكم</span>
+                </button>
+                <button onclick="switchTab('courses')" id="tab-courses" class="tab-btn px-4 py-2 rounded-xl text-sm font-bold flex items-center space-x-2 space-x-reverse text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                    <i class="fa-solid fa-book-open"></i>
+                    <span>المناهج والمستويات</span>
+                </button>
+                <button onclick="switchTab('placement')" id="tab-placement" class="tab-btn px-4 py-2 rounded-xl text-sm font-bold flex items-center space-x-2 space-x-reverse text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                    <i class="fa-solid fa-vial-circle-check"></i>
+                    <span>اختبار تحديد المستوى</span>
+                </button>
+                <button onclick="switchTab('translator')" id="tab-translator" class="tab-btn px-4 py-2 rounded-xl text-sm font-bold flex items-center space-x-2 space-x-reverse text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                    <i class="fa-solid fa-language"></i>
+                    <span>المترجم الذكي</span>
+                </button>
+                <button onclick="switchTab('achievements')" id="tab-achievements" class="tab-btn px-4 py-2 rounded-xl text-sm font-bold flex items-center space-x-2 space-x-reverse text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                    <i class="fa-solid fa-trophy"></i>
+                    <span>الأوسمة والإنجازات</span>
+                </button>
+                <button onclick="switchTab('profile')" id="tab-profile" class="tab-btn px-4 py-2 rounded-xl text-sm font-bold flex items-center space-x-2 space-x-reverse text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                    <i class="fa-solid fa-user"></i>
+                    <span>الملف الشخصي</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Dynamic Content Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- VIEW 1: DASHBOARD -->
+        <section id="view-dashboard" class="space-y-8">
+            <!-- Hero Welcome Card -->
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-brand-700 via-indigo-600 to-purple-700 text-white p-6 sm:p-8 shadow-2xl">
+                <div class="absolute -right-10 -bottom-10 w-64 h-64 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
+                <div class="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-6">
+                    <div class="space-y-3 text-center sm:text-right">
+                        <span class="inline-block px-3 py-1 rounded-full bg-white/20 text-xs font-semibold backdrop-blur-md">مرحباً بك مجدداً 👋</span>
+                        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight">واصل رحلة إتقان اللغات اليوم!</h1>
+                        <p class="text-indigo-100 max-w-xl text-sm sm:text-base leading-relaxed">
+                            اختر لغتك المفضلة، أتمم دروسك اليومية، واجمع النقاط لرفع مستواك المهاراتي من A1 وحتى C1 الاحترافي.
+                        </p>
+                        <div class="pt-2 flex flex-wrap gap-3 justify-center sm:justify-start">
+                            <button onclick="switchTab('courses')" class="px-6 py-3 bg-white text-brand-700 hover:bg-brand-50 rounded-xl font-bold shadow-lg transition-transform transform active:scale-95 text-sm">
+                                <i class="fa-solid fa-play ml-2"></i> متابعة التعلم الان
+                            </button>
+                            <button onclick="switchTab('placement')" class="px-6 py-3 bg-brand-900/40 hover:bg-brand-900/60 text-white border border-white/20 rounded-xl font-bold backdrop-blur-md transition text-sm">
+                                <i class="fa-solid fa-bullseye ml-2"></i> إجراء اختبار تحديد المستوى
+                            </button>
+                        </div>
+                    </div>
+                    <!-- Quick Stats Circle Widget -->
+                    <div class="bg-white/10 backdrop-blur-md p-6 rounded-2xl border border-white/20 text-center w-full sm:w-auto min-w-[200px]">
+                        <span class="text-xs text-indigo-200 block mb-1">اللغة النشطة حالياً</span>
+                        <div class="text-2xl font-black flex items-center justify-center space-x-2 space-x-reverse mb-3">
+                            <span id="dash-active-flag">🇬🇧</span>
+                            <span id="dash-active-name">الإنجليزية</span>
+                        </div>
+                        <div class="w-full bg-white/20 rounded-full h-3 mb-2 overflow-hidden">
+                            <div id="dash-active-progress" class="bg-amber-400 h-3 rounded-full transition-all duration-500" style="width: 25%"></div>
+                        </div>
+                        <span class="text-xs text-indigo-100" id="dash-active-level">المستوى الحالي: A1 (مبتدئ)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Overview Bar -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
+                <div class="glass-card p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 flex items-center space-x-4 space-x-reverse">
+                    <div class="w-12 h-12 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center text-2xl">
+                        <i class="fa-solid fa-fire"></i>
+                    </div>
+                    <div>
+                        <div class="text-xs text-slate-500 font-semibold">حماسة الأيام (Streak)</div>
+                        <div class="text-2xl font-black text-slate-800 dark:text-white"><span class="stat-streak">0</span> أيام</div>
+                    </div>
+                </div>
+
+                <div class="glass-card p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 flex items-center space-x-4 space-x-reverse">
+                    <div class="w-12 h-12 rounded-xl bg-indigo-500/10 text-indigo-500 flex items-center justify-center text-2xl">
+                        <i class="fa-solid fa-bolt"></i>
+                    </div>
+                    <div>
+                        <div class="text-xs text-slate-500 font-semibold">مجموع النقاط (XP)</div>
+                        <div class="text-2xl font-black text-slate-800 dark:text-white"><span class="stat-xp">0</span></div>
+                    </div>
+                </div>
+
+                <div class="glass-card p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 flex items-center space-x-4 space-x-reverse">
+                    <div class="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center text-2xl">
+                        <i class="fa-solid fa-circle-check"></i>
+                    </div>
+                    <div>
+                        <div class="text-xs text-slate-500 font-semibold">الدروس المكتملة</div>
+                        <div class="text-2xl font-black text-slate-800 dark:text-white"><span id="stat-completed-lessons">0</span></div>
+                    </div>
+                </div>
+
+                <div class="glass-card p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 flex items-center space-x-4 space-x-reverse">
+                    <div class="w-12 h-12 rounded-xl bg-purple-500/10 text-purple-500 flex items-center justify-center text-2xl">
+                        <i class="fa-solid fa-medal"></i>
+                    </div>
+                    <div>
+                        <div class="text-xs text-slate-500 font-semibold">الأوسمة المحرزة</div>
+                        <div class="text-2xl font-black text-slate-800 dark:text-white"><span id="stat-badges">0</span>/5</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Languages Selection Hub (5 Big Cards) -->
+            <div>
+                <div class="flex items-center justify-between mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-900 dark:text-white">مسارات اللغات (5 لغات عالمية)</h2>
+                        <p class="text-sm text-slate-500 dark:text-slate-400">اختر لغة للبدء مباشرة في مستوياتها من A1 إلى C1</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-6" id="languages-grid">
+                    <!-- Cards injected by JS dynamically -->
+                </div>
+            </div>
+
+            <!-- Quick Practice Banner & Features -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Smart Audio Practice Widget -->
+                <div class="glass-card p-6 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-col justify-between">
+                    <div>
+                        <div class="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-500 flex items-center justify-center mb-4 text-xl">
+                            <i class="fa-solid fa-volume-high"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">النطق الصوتي التفاعلي (TTS)</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                            يحتوي المنهاج على محرك استماع ناطق أصلي لكل من الإنجليزية، الفرنسية، الألمانية، الإيطالية، والإسبانية.
+                        </p>
+                    </div>
+                    <button onclick="testTTS()" class="mt-4 w-full py-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold rounded-xl text-xs transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-play text-brand-500"></i> اختبر محرك الصوت
+                    </button>
+                </div>
+
+                <!-- Placement Test Card -->
+                <div class="glass-card p-6 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-col justify-between">
+                    <div>
+                        <div class="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center mb-4 text-xl">
+                            <i class="fa-solid fa-vial"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">اختبار الذكاء وتحديد المستوى</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                            هل تملك معرفة سابقة؟ خض اختبار تحديد المستوى المكون من أسئلة متنوعة للتخطي المباشر للمستوى المناسب.
+                        </p>
+                    </div>
+                    <button onclick="switchTab('placement')" class="mt-4 w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs shadow-md transition">
+                        بدء الاختبار الذكي
+                    </button>
+                </div>
+
+                <!-- Instant Translator Widget -->
+                <div class="glass-card p-6 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-col justify-between">
+                    <div>
+                        <div class="w-10 h-10 rounded-xl bg-purple-500/10 text-purple-500 flex items-center justify-center mb-4 text-xl">
+                            <i class="fa-solid fa-language"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">قاموس ومترجم SMEIAS</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                            قم بجمجمتك وتدرب على سياق الجمل وتراكيبها مع نطق ومساعدة مباشرة أثناء الدراسة.
+                        </p>
+                    </div>
+                    <button onclick="switchTab('translator')" class="mt-4 w-full py-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold rounded-xl text-xs transition">
+                        فتح المترجم
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 2: COURSES & CEFR LEVELS ROADMAP -->
+        <section id="view-courses" class="hidden space-y-8">
+            <!-- Language Selector Header -->
+            <div class="glass-card p-6 rounded-3xl border border-slate-200 dark:border-slate-800 flex flex-col md:flex-row items-center justify-between gap-4">
+                <div class="flex items-center space-x-4 space-x-reverse">
+                    <span id="course-header-flag" class="text-4xl">🇬🇧</span>
+                    <div>
+                        <h2 class="text-2xl font-black text-slate-900 dark:text-white" id="course-header-title">منهاج اللغة الإنجليزية</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">إجمالي 5 مستويات مقسمة حسب المعايير الأوروبية CEFR (A1, A2, B1, B2, C1)</p>
+                    </div>
+                </div>
+                <!-- Dynamic Language Switcher Dropdown -->
+                <div class="flex items-center gap-2">
+                    <label class="text-xs font-bold text-slate-500">تغيير اللغة:</label>
+                    <select id="course-lang-select" onchange="changeLanguage(this.value)" class="bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-white px-4 py-2 rounded-xl text-sm font-bold border border-slate-300 dark:border-slate-700 focus:outline-none">
+                        <option value="en">🇬🇧 English (الإنجليزية)</option>
+                        <option value="fr">🇫🇷 Français (الفرنسية)</option>
+                        <option value="de">🇩🇪 Deutsch (الألمانية)</option>
+                        <option value="it">🇮🇹 Italiano (الإيطالية)</option>
+                        <option value="es">🇪🇸 Español (الإسبانية)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Level Selector Tabs (A1, A2, B1, B2, C1) -->
+            <div class="flex items-center justify-center space-x-2 space-x-reverse overflow-x-auto py-2" id="cefr-tabs">
+                <!-- Injected JS -->
+            </div>
+
+            <!-- Units Roadmap List -->
+            <div class="space-y-6" id="units-container">
+                <!-- Dynamic Units Cards Inject Here -->
+            </div>
+        </section>
+
+        <!-- VIEW 3: PLACEMENT TEST SCREEN -->
+        <section id="view-placement" class="hidden space-y-6 max-w-3xl mx-auto">
+            <div class="glass-card p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xl">
+                <div class="text-center space-y-3 mb-8">
+                    <span class="px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-bold">اختبار تحديد المستوى المعتمد</span>
+                    <h2 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">اختبر مستواك في اللغة</h2>
+                    <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                        يتضمن هذا الاختبار أسئلة تشمل (Vocabulary, Grammar, Reading, Audio listening, Translation, Sentence Ordering) لتحديد مستواك المستهدف بدقة.
+                    </p>
+                </div>
+
+                <!-- Language Choice for Placement Test -->
+                <div class="mb-6 flex justify-center">
+                    <div class="flex space-x-2 space-x-reverse bg-slate-100 dark:bg-slate-900 p-1.5 rounded-2xl border border-slate-200 dark:border-slate-800" id="placement-lang-selector">
+                        <button onclick="setPlacementLang('en')" class="placement-lang-btn px-4 py-2 rounded-xl text-xs font-bold transition active bg-brand-600 text-white" data-lang="en">🇬🇧 الإنجليزية</button>
+                        <button onclick="setPlacementLang('fr')" class="placement-lang-btn px-4 py-2 rounded-xl text-xs font-bold transition text-slate-600 dark:text-slate-300" data-lang="fr">🇫🇷 الفرنسية</button>
+                        <button onclick="setPlacementLang('de')" class="placement-lang-btn px-4 py-2 rounded-xl text-xs font-bold transition text-slate-600 dark:text-slate-300" data-lang="de">🇩🇪 الألمانية</button>
+                        <button onclick="setPlacementLang('it')" class="placement-lang-btn px-4 py-2 rounded-xl text-xs font-bold transition text-slate-600 dark:text-slate-300" data-lang="it">🇮🇹 الإيطالية</button>
+                        <button onclick="setPlacementLang('es')" class="placement-lang-btn px-4 py-2 rounded-xl text-xs font-bold transition text-slate-600 dark:text-slate-300" data-lang="es">🇪🇸 الإسبانية</button>
+                    </div>
+                </div>
+
+                <!-- Placement Dynamic Quiz Card -->
+                <div id="placement-quiz-box" class="space-y-6 bg-slate-50 dark:bg-slate-900/60 p-6 rounded-2xl border border-slate-200 dark:border-slate-800">
+                    <!-- Dynamic Question Elements Loaded JS -->
+                </div>
+
+                <div class="mt-6 flex justify-between items-center">
+                    <span id="placement-step-indicator" class="text-xs text-slate-500 font-bold">السؤال 1 من 4</span>
+                    <button id="placement-next-btn" onclick="nextPlacementQuestion()" class="px-6 py-3 bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm rounded-xl shadow-lg transition">
+                        السؤال التالي <i class="fa-solid fa-arrow-left me-2"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 4: SMART TRANSLATOR & DICTIONARY -->
+        <section id="view-translator" class="hidden space-y-6 max-w-4xl mx-auto">
+            <div class="glass-card p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xl">
+                <div class="flex items-center space-x-3 space-x-reverse mb-6">
+                    <div class="w-12 h-12 rounded-2xl bg-brand-500/10 text-brand-600 flex items-center justify-center text-2xl">
+                        <i class="fa-solid fa-language"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-black text-slate-900 dark:text-white">قاموس ومترجم SMEIAS اللغوي</h2>
+                        <p class="text-xs text-slate-500">ترجمة سريعة ونطق صوتي تفاعلي دقيق لتعزيز المفردات</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Source Input Box -->
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <label class="text-xs font-bold text-slate-500">اللغة الإدخالية</label>
+                            <select id="trans-src-lang" class="bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-white px-3 py-1 rounded-lg text-xs font-bold border border-slate-300 dark:border-slate-700">
+                                <option value="ar">العربية (Arabic)</option>
+                                <option value="en">🇬🇧 English</option>
+                                <option value="fr">🇫🇷 Français</option>
+                                <option value="de">🇩🇪 Deutsch</option>
+                                <option value="it">🇮🇹 Italiano</option>
+                                <option value="es">🇪🇸 Español</option>
+                            </select>
+                        </div>
+                        <textarea id="trans-input" rows="5" class="w-full p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 focus:ring-2 focus:ring-brand-500 focus:outline-none text-sm leading-relaxed" placeholder="اكتب الكلمة أو الجملة هنا..."></textarea>
+                    </div>
+
+                    <!-- Output Box -->
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <label class="text-xs font-bold text-slate-500">اللغة المستهدفة</label>
+                            <select id="trans-target-lang" class="bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-white px-3 py-1 rounded-lg text-xs font-bold border border-slate-300 dark:border-slate-700">
+                                <option value="en" selected>🇬🇧 English</option>
+                                <option value="fr">🇫🇷 Français</option>
+                                <option value="de">🇩🇪 Deutsch</option>
+                                <option value="it">🇮🇹 Italiano</option>
+                                <option value="es">🇪🇸 Español</option>
+                                <option value="ar">العربية (Arabic)</option>
+                            </select>
+                        </div>
+                        <div class="relative">
+                            <div id="trans-output" class="w-full h-32 p-4 rounded-2xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm font-semibold text-slate-800 dark:text-slate-200 overflow-y-auto">
+                                النتيجة ستظهر هنا...
+                            </div>
+                            <button onclick="speakTranslationOutput()" class="absolute left-3 bottom-3 p-2 bg-brand-600 text-white rounded-xl hover:bg-brand-700 transition shadow" title="استمع للنطق">
+                                <i class="fa-solid fa-volume-high"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-6 flex justify-end">
+                    <button onclick="performSmartTranslate()" class="px-8 py-3 bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-700 hover:to-indigo-700 text-white font-bold rounded-xl text-sm shadow-lg transition transform active:scale-95">
+                        <i class="fa-solid fa-bolt ml-2"></i> ترجمة فورية ونطق
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 5: ACHIEVEMENTS & BADGES -->
+        <section id="view-achievements" class="hidden space-y-6">
+            <div class="text-center max-w-xl mx-auto space-y-2 mb-8">
+                <h2 class="text-3xl font-black text-slate-900 dark:text-white">قائمة الأوسمة والإنجازات</h2>
+                <p class="text-sm text-slate-500">احصل على الأوسمة والمكافآت من خلال إكمال الدروس والحفاظ على حماستك اليومية.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" id="badges-grid">
+                <!-- Dynamic Badges -->
+            </div>
+        </section>
+
+        <!-- VIEW 6: USER PROFILE -->
+        <section id="view-profile" class="hidden space-y-8 max-w-4xl mx-auto">
+            <div class="glass-card p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xl relative overflow-hidden">
+                <div class="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-6 sm:space-x-reverse">
+                    <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=150" alt="Profile" class="w-24 h-24 rounded-full object-cover border-4 border-brand-500 shadow-lg">
+                    <div class="text-center sm:text-right space-y-1">
+                        <h2 class="text-2xl font-black text-slate-900 dark:text-white">سارة أحمد</h2>
+                        <p class="text-xs text-brand-600 font-bold latin-font">sara.learner@smeias.com</p>
+                        <div class="flex flex-wrap gap-2 justify-center sm:justify-start pt-2">
+                            <span class="px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-xs text-slate-600 dark:text-slate-300 font-bold">طالب متميز 🌟</span>
+                            <span class="px-3 py-1 rounded-full bg-indigo-500/10 text-brand-600 text-xs font-bold">عضو منذ 2024</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Detailed Breakdowns -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="glass-card p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+                    <h3 class="text-lg font-bold text-slate-900 dark:text-white flex items-center space-x-2 space-x-reverse">
+                        <i class="fa-solid fa-chart-line text-brand-500"></i>
+                        <span>مستويات اللغات (5 مسارات)</span>
+                    </h3>
+                    <div class="space-y-3" id="profile-lang-levels">
+                        <!-- JS injected language progress -->
+                    </div>
+                </div>
+
+                <div class="glass-card p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+                    <h3 class="text-lg font-bold text-slate-900 dark:text-white flex items-center space-x-2 space-x-reverse">
+                        <i class="fa-solid fa-sliders text-brand-500"></i>
+                        <span>إعدادات الحساب والمنصة</span>
+                    </h3>
+                    <div class="space-y-3 text-sm">
+                        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-900">
+                            <span class="font-bold text-slate-700 dark:text-slate-300">الوضع الليلي (Dark Mode)</span>
+                            <button onclick="toggleDarkMode()" class="px-4 py-1.5 bg-brand-600 text-white rounded-lg text-xs font-bold">تبديل</button>
+                        </div>
+                        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-900">
+                            <span class="font-bold text-slate-700 dark:text-slate-300">المؤثرات الصوتية والـ TTS</span>
+                            <span class="text-xs text-emerald-500 font-bold">مُفعل 🔊</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-900">
+                            <span class="font-bold text-slate-700 dark:text-slate-300">إعادة تعذير تقدمك</span>
+                            <button onclick="resetData()" class="px-3 py-1 bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white rounded-lg text-xs font-bold transition">إعادة ضبط البيانات</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- INTERACTIVE LESSON MODAL -->
+    <div id="lesson-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+        <div class="glass-card w-full max-w-2xl rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-2xl relative my-8">
+            <!-- Modal Close Header -->
+            <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4 mb-6">
+                <div class="flex items-center space-x-3 space-x-reverse">
+                    <span id="lesson-modal-flag" class="text-2xl">🇬🇧</span>
+                    <div>
+                        <h3 id="lesson-modal-title" class="text-lg font-bold text-slate-900 dark:text-white">عنوان الدرس</h3>
+                        <span id="lesson-modal-unit" class="text-xs text-slate-500">الوحدة 1 - المستوى A1</span>
+                    </div>
+                </div>
+                <button onclick="closeLessonModal()" class="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 text-slate-600 dark:text-slate-300 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Dynamic Lesson Content Area -->
+            <div id="lesson-modal-content" class="space-y-6">
+                <!-- Rendered dynamically by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- AUDIO SYSTEM & NOTIFICATION TOAST -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 glass-card px-5 py-3 rounded-2xl shadow-xl border border-brand-500/30 flex items-center space-x-3 space-x-reverse">
+        <div id="toast-icon" class="w-8 h-8 rounded-xl bg-brand-500 text-white flex items-center justify-center font-bold">
+            <i class="fa-solid fa-circle-check"></i>
+        </div>
+        <span id="toast-msg" class="text-sm font-bold text-slate-800 dark:text-white">إشعار جديد</span>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="mt-auto border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 py-6 transition-colors">
+        <div class="max-w-7xl mx-auto px-4 text-center space-y-2">
+            <div class="flex items-center justify-center space-x-2 space-x-reverse">
+                <span class="text-lg font-black bg-gradient-to-r from-brand-600 to-indigo-500 bg-clip-text text-transparent">SMEIAS Learn</span>
+                <span class="text-xs text-slate-400">| منصة تعلم اللغات الرقمية الشاملة</span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400">جميع الحقوق محفوظة &copy; 2025 SMEIAS Learn. تم التصميم والبرمجة بأعلى معايير الدقة.</p>
+        </div>
+    </footer>
+
+    <!-- SCRIPT & ENGINE JS -->
+    <script>
+        // ==========================================
+        // DATA STRUCTURE: 5 LANGUAGES x 5 CEFR LEVELS
+        // ==========================================
+        const LANGUAGES = {
+            en: { name: 'الإنجليزية', code: 'en-US', flag: '🇬🇧', color: 'from-blue-600 to-indigo-600' },
+            fr: { name: 'الفرنسية', code: 'fr-FR', flag: '🇫🇷', color: 'from-blue-500 to-red-500' },
+            de: { name: 'الألمانية', code: 'de-DE', flag: '🇩🇪', color: 'from-yellow-500 to-red-600' },
+            it: { name: 'الإيطالية', code: 'it-IT', flag: '🇮🇹', color: 'from-emerald-500 to-red-500' },
+            es: { name: 'الإسبانية', code: 'es-ES', flag: '🇪🇸', color: 'from-yellow-500 to-red-500' }
+        };
+
+        const CEFR_LEVELS = [
+            { id: 'A1', name: 'A1 - مبتدئ', desc: 'تأسيس القواعد والمفردات الأولية' },
+            { id: 'A2', name: 'A2 - أولي', desc: 'الجمل اليومية والتواصل البسيط' },
+            { id: 'B1', name: 'B1 - متوسط', desc: 'المحادثات المتكاملة والموضوعات المألوفة' },
+            { id: 'B2', name: 'B2 - فوق المتوسط', desc: 'الطلاقة الفكرية وتراكيب النصوص' },
+            { id: 'C1', name: 'C1 - متقدم', desc: 'الإتقان الأكاديمي والاحترافي العالي' }
+        ];
+
+        // Sample Units Mock Generator for 25 total levels
+        const COURSE_DATA = {
+            en: {
+                A1: [
+                    { id: 'en_a1_u1', title: 'الوحدة 1: التحيات والتعارف الأولية', desc: 'تعلم كيف تحيي الآخرين وتعطي معلوماتك الشخصية', lessonsCount: 4 },
+                    { id: 'en_a1_u2', title: 'الوحدة 2: الأرقام والعائلة', desc: 'مفردات الأسرة والأرقام من 1 إلى 100', lessonsCount: 4 },
+                    { id: 'en_a1_u3', title: 'الوحدة 3: الحياة اليومية والروتين', desc: 'الأفعال اليومية البسيطة والوقت', lessonsCount: 4 }
+                ],
+                A2: [{ id: 'en_a2_u1', title: 'الوحدة 1: السفر والمطاعم', desc: 'طلب الطعام وحجز الفنادق', lessonsCount: 4 }],
+                B1: [{ id: 'en_b1_u1', title: 'الوحدة 1: العمل والمقابلات', desc: 'الحديث عن الخبرات والسيرة الذاتية', lessonsCount: 4 }],
+                B2: [{ id: 'en_b2_u1', title: 'الوحدة 1: المناقشات والآراء', desc: 'صياغة الحجج والتعبير عن الرأي', lessonsCount: 4 }],
+                C1: [{ id: 'en_c1_u1', title: 'الوحدة 1: الكتابة الأكاديمية والاحترافية', desc: 'التراكيب المتقدمة والمصطلحات', lessonsCount: 4 }]
+            },
+            fr: {
+                A1: [
+                    { id: 'fr_a1_u1', title: 'Unité 1: Les Salutations', desc: 'التحيات والتعارف في الفرنسية', lessonsCount: 4 },
+                    { id: 'fr_a1_u2', title: 'Unité 2: La Famille', desc: 'مفردات العائلة والأرقام', lessonsCount: 4 }
+                ],
+                A2: [{ id: 'fr_a2_u1', title: 'Unité 1: Au Restaurant', desc: 'طلب الطعام والتسوق', lessonsCount: 4 }],
+                B1: [{ id: 'fr_b1_u1', title: 'Unité 1: Le Travail', desc: 'الحديث عن العمل والمستقبل', lessonsCount: 4 }],
+                B2: [{ id: 'fr_b2_u1', title: 'Unité 1: La Culture', desc: 'المناقشات الثقافية والأدب', lessonsCount: 4 }],
+                C1: [{ id: 'fr_c1_u1', title: 'Unité 1: Expression Avancée', desc: 'التعبير المتقدم والطلاقة', lessonsCount: 4 }]
+            },
+            de: {
+                A1: [{ id: 'de_a1_u1', title: 'Einheit 1: Begrüßung & Vorstellen', desc: 'التحيات والتقديم باللغة الألمانية', lessonsCount: 4 }],
+                A2: [{ id: 'de_a2_u1', title: 'Einheit 1: Einkaufen & Essen', desc: 'التسوق والطعام', lessonsCount: 4 }],
+                B1: [{ id: 'de_b1_u1', title: 'Einheit 1: Beruf & Alltag', desc: 'العمل والروتين اليومي', lessonsCount: 4 }],
+                B2: [{ id: 'de_b2_u1', title: 'Einheit 1: Diskussionen', desc: 'المناقشات المعقدة', lessonsCount: 4 }],
+                C1: [{ id: 'de_c1_u1', title: 'Einheit 1: Wissenschaft', desc: 'المصطلحات العلمية والتخصصية', lessonsCount: 4 }]
+            },
+            it: {
+                A1: [{ id: 'it_a1_u1', title: 'Unità 1: Saluti e Presentazioni', desc: 'التحيات الأساسية بالإيطالية', lessonsCount: 4 }],
+                A2: [{ id: 'it_a2_u1', title: 'Unità 1: Viaggi e Cibo', desc: 'السفر والمطبخ الإيطالي', lessonsCount: 4 }],
+                B1: [{ id: 'it_b1_u1', title: 'Unità 1: Lavoro e Tempo Libero', desc: 'العمل ووقت الفراغ', lessonsCount: 4 }],
+                B2: [{ id: 'it_b2_u1', title: 'Unità 1: Arte e Cultura', desc: 'الفن والثقافة الإيطالية', lessonsCount: 4 }],
+                C1: [{ id: 'it_c1_u1', title: 'Unità 1: Lingua Avanzata', desc: 'الإتقان اللغوي والأكاديمي', lessonsCount: 4 }]
+            },
+            es: {
+                A1: [{ id: 'es_a1_u1', title: 'Unidad 1: Saludos y Presentación', desc: 'التحيات الأساسية بالإسبانية', lessonsCount: 4 }],
+                A2: [{ id: 'es_a2_u1', title: 'Unidad 1: La Vida Diaria', desc: 'الحياة اليومية والتسوق', lessonsCount: 4 }],
+                B1: [{ id: 'es_b1_u1', title: 'Unidad 1: Viajes y Proyectos', desc: 'السفر والمشاريع المستقبلية', lessonsCount: 4 }],
+                B2: [{ id: 'es_b2_u1', title: 'Unidad 1: Debates Actuales', desc: 'النقاشات والأخبار', lessonsCount: 4 }],
+                C1: [{ id: 'es_c1_u1', title: 'Unidad 1: Dominio Profesional', desc: 'الإتقان الاحترافي واللغوي', lessonsCount: 4 }]
+            }
+        };
+
+        // Placement Test Questions Mock Dynamic per Language
+        const PLACEMENT_QUESTIONS = {
+            en: [
+                { type: 'choice', q: 'اختر الترجمة الصحيحة لـ "Hello, how are you?"', options: ['مرحباً، كيف حالك؟', 'مع السلامة، أراك لاحقاً', 'صباح الخير جميعاً', 'أنا بخير شكراً'], ans: 0 },
+                { type: 'audio', q: 'استمع إلى النطق واختر الكلمة الصحيحة:', phrase: 'Good Morning', options: ['Good Night', 'Good Morning', 'Good Afternoon', 'Goodbye'], ans: 1 },
+                { type: 'blank', q: 'أكمل الفراغ: She ___ to school every day.', options: ['go', 'goes', 'going', 'went'], ans: 1 },
+                { type: 'reorder', q: 'رتب الكلمات لتكوين جملة مفيدة: "am / I / learning / English"', phraseOrder: ['I', 'am', 'learning', 'English'], ans: 'I am learning English' }
+            ],
+            fr: [
+                { type: 'choice', q: 'ما معنى كلمة "Bonjour" باللغة العربية؟', options: ['مساء الخير', 'صباح الخير / مرحباً', 'شكراً جزيلاً', 'إلى اللقاء'], ans: 1 },
+                { type: 'audio', q: 'استمع للنطق واختر المعنى الصحيح:', phrase: 'Merci beaucoup', options: ['شكراً جزيلاً', 'أهلاً بك', 'نعم', 'لا'], ans: 0 },
+                { type: 'blank', q: 'أكمل الفراغ: Je ___ étudiant.', options: ['suis', 'es', 'est', 'sommes'], ans: 0 },
+                { type: 'reorder', q: 'رتب الكلمات: "parle / Je / français"', phraseOrder: ['Je', 'parle', 'français'], ans: 'Je parle français' }
+            ],
+            de: [
+                { type: 'choice', q: 'ما معنى كلمة "Guten Tag"؟', options: ['ليلة سعيدة', 'يوم سعيد / مرحباً', 'شكراً', 'مع السلامة'], ans: 1 },
+                { type: 'audio', q: 'استمع للنطق:', phrase: 'Auf Wiedersehen', options: ['مرحباً', 'إلى اللقاء', 'نعم', 'من فضلك'], ans: 1 },
+                { type: 'blank', q: 'أكمل الفراغ: Ich ___ aus Deutschland.', options: ['komme', 'kommt', 'kommen', 'kommst'], ans: 0 },
+                { type: 'reorder', q: 'رتب الكلمات: "Ich / Deutsch / lerne"', phraseOrder: ['Ich', 'lerne', 'Deutsch'], ans: 'Ich lerne Deutsch' }
+            ],
+            it: [
+                { type: 'choice', q: 'ما هي الترجمة الصحيحة لـ "Ciao"?', options: ['شكراً', 'مرحباً / باي', 'نعم', 'عفواً'], ans: 1 },
+                { type: 'audio', q: 'استمع للنطق:', phrase: 'Grazie mille', options: ['شكراً جزيلاً', 'أهلاً بك', ' صباح الخير', 'ليلة سعيدة'], ans: 0 },
+                { type: 'blank', q: 'أكمل الفراغ: Io ___ italiano.', options: ['parlo', 'parla', 'parli', 'parliamo'], ans: 0 },
+                { type: 'reorder', q: 'رتب الكلمات: "Studio / la / lingua / italiana"', phraseOrder: ['Studio', 'la', 'lingua', 'italiana'], ans: 'Studio la lingua italiana' }
+            ],
+            es: [
+                { type: 'choice', q: 'ما معنى "Hola, ¿cómo estás?"', options: ['صباح الخير', 'مرحباً، كيف حالك؟', 'شكراً لك', 'أنا أسف'], ans: 1 },
+                { type: 'audio', q: 'استمع للنطق:', phrase: 'Muchas gracias', options: ['شكراً جزيلاً', 'عفواً', 'أهلاً بك', 'مع السلامة'], ans: 0 },
+                { type: 'blank', q: 'أكمل الفراغ: Yo ___ español.', options: ['hablo', 'hablas', 'habla', 'hablamos'], ans: 0 },
+                { type: 'reorder', q: 'رتب الكلمات: "Aprendo / español / hoy"', phraseOrder: ['Aprendo', 'español', 'hoy'], ans: 'Aprendo español hoy' }
+            ]
+        };
+
+        // User State Storage
+        let userState = {
+            activeLang: 'en',
+            activeCEFR: 'A1',
+            xp: 120,
+            streak: 3,
+            completedLessons: ['en_a1_u1_l1'],
+            badges: ['b1', 'b2'],
+            langLevels: { en: 'A1', fr: 'A1', de: 'A1', it: 'A1', es: 'A1' }
+        };
+
+        // Load persisted state if exists
+        if (localStorage.getItem('smeias_user_state')) {
+            try {
+                userState = JSON.parse(localStorage.getItem('smeias_user_state'));
+            } catch (e) {
+                console.error("Failed to parse saved state", e);
+            }
+        }
+
+        function saveState() {
+            localStorage.setItem('smeias_user_state', JSON.stringify(userState));
+            updateUI();
+        }
+
+        // Initialize App
+        document.addEventListener('DOMContentLoaded', () => {
+            renderLanguagesGrid();
+            renderCEFRTabs();
+            renderUnits();
+            renderBadges();
+            updateUI();
+            initPlacementTest();
+        });
+
+        // ==========================================
+        // SPEECH SYNTHESIS ENGINE (TTS)
+        // ==========================================
+        function speakText(text, langCode) {
+            if (!('speechSynthesis' in window)) {
+                showToast('متصفحك لا يدعم خاصية الصوت التفاعلي', 'error');
+                return;
+            }
+            window.speechSynthesis.cancel(); // Stop any ongoing speech
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = langCode || LANGUAGES[userState.activeLang].code;
+            utterance.rate = 0.9;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function testTTS() {
+            const currentLang = LANGUAGES[userState.activeLang];
+            const sampleTexts = {
+                en: "Welcome to SMEIAS Learn! Practice makes perfect.",
+                fr: "Bienvenue sur SMEIAS Learn! Le succès est en chemin.",
+                de: "Willkommen bei SMEIAS Learn! Viel Erfolg beim Lernen.",
+                it: "Benvenuto su SMEIAS Learn! Impariamo insieme.",
+                es: "¡Bienvenido a SMEIAS Learn! Aprende y domina idiomas."
+            };
+            speakText(sampleTexts[userState.activeLang], currentLang.code);
+            showToast(`جاري تشغيل الصوت باللغة: ${currentLang.name}`);
+        }
+
+        // ==========================================
+        // UI & NAVIGATION LOGIC
+        // ==========================================
+        function switchTab(tabId) {
+            // Hide all views
+            ['dashboard', 'courses', 'placement', 'translator', 'achievements', 'profile'].forEach(id => {
+                const el = document.getElementById(`view-${id}`);
+                const btn = document.getElementById(`tab-${id}`);
+                if (el) el.classList.add('hidden');
+                if (btn) btn.classList.remove('active');
+            });
+
+            // Show selected view
+            const activeEl = document.getElementById(`view-${tabId}`);
+            const activeBtn = document.getElementById(`tab-${tabId}`);
+            if (activeEl) activeEl.classList.remove('hidden');
+            if (activeBtn) activeBtn.classList.add('active');
+
+            if (tabId === 'courses') {
+                renderUnits();
+            } else if (tabId === 'profile') {
+                renderProfileStats();
+            }
+        }
+
+        function toggleDarkMode() {
+            document.documentElement.classList.toggle('dark');
+            showToast('تم تغيير مظهر المنصة');
+        }
+
+        function showToast(msg, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-msg');
+            const toastIcon = document.getElementById('toast-icon');
+
+            toastMsg.innerText = msg;
+            if (type === 'error') {
+                toastIcon.className = "w-8 h-8 rounded-xl bg-red-500 text-white flex items-center justify-center font-bold";
+                toastIcon.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>';
+            } else {
+                toastIcon.className = "w-8 h-8 rounded-xl bg-brand-500 text-white flex items-center justify-center font-bold";
+                toastIcon.innerHTML = '<i class="fa-solid fa-circle-check"></i>';
+            }
+
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 3000);
+        }
+
+        function updateUI() {
+            // Update stats counter elements
+            document.querySelectorAll('.stat-xp').forEach(el => el.innerText = userState.xp);
+            document.querySelectorAll('.stat-streak').forEach(el => el.innerText = userState.streak);
+            document.getElementById('nav-xp').innerText = userState.xp;
+            document.getElementById('nav-streak').innerText = userState.streak;
+            document.getElementById('stat-completed-lessons').innerText = userState.completedLessons.length;
+            document.getElementById('stat-badges').innerText = userState.badges.length;
+
+            // Update language indicators
+            const activeLangObj = LANGUAGES[userState.activeLang];
+            document.getElementById('nav-lang-flag').innerText = activeLangObj.flag;
+            document.getElementById('nav-lang-name').innerText = activeLangObj.name;
+            document.getElementById('dash-active-flag').innerText = activeLangObj.flag;
+            document.getElementById('dash-active-name').innerText = activeLangObj.name;
+            document.getElementById('dash-active-level').innerText = `المستوى الحالي: ${userState.langLevels[userState.activeLang]} (${CEFR_LEVELS.find(l => l.id === userState.langLevels[userState.activeLang])?.name.split('-')[1].trim()})`;
+
+            // Select elements in course view
+            document.getElementById('course-header-flag').innerText = activeLangObj.flag;
+            document.getElementById('course-header-title').innerText = `منهاج اللغة ${activeLangObj.name}`;
+            document.getElementById('course-lang-select').value = userState.activeLang;
+        }
+
+        function changeLanguage(langKey) {
+            userState.activeLang = langKey;
+            userState.activeCEFR = userState.langLevels[langKey] || 'A1';
+            saveState();
+            renderCEFRTabs();
+            renderUnits();
+            showToast(`تم التبديل إلى اللغة ${LANGUAGES[langKey].name}`);
+        }
+
+        // ==========================================
+        // DASHBOARD & COURSES RENDERERS
+        // ==========================================
+        function renderLanguagesGrid() {
+            const grid = document.getElementById('languages-grid');
+            grid.innerHTML = '';
+
+            Object.keys(LANGUAGES).forEach(key => {
+                const lang = LANGUAGES[key];
+                const currentLevel = userState.langLevels[key] || 'A1';
+                const card = document.createElement('div');
+                card.className = `glass-card p-6 rounded-3xl border border-slate-200 dark:border-slate-800 hover:shadow-xl transition transform hover:-translate-y-1 cursor-pointer flex flex-col justify-between group`;
+                card.onclick = () => {
+                    changeLanguage(key);
+                    switchTab('courses');
+                };
+
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-4xl transform group-hover:scale-110 transition-transform">${lang.flag}</span>
+                            <span class="px-2.5 py-1 rounded-full bg-brand-500/10 text-brand-600 dark:text-brand-400 font-extrabold text-xs">
+                                ${currentLevel}
+                            </span>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-1">${lang.name}</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">5 مستويات متكاملة (A1 - C1)</p>
+                    </div>
+                    <div class="mt-6">
+                        <div class="w-full bg-slate-200 dark:bg-slate-800 rounded-full h-2 mb-2">
+                            <div class="bg-gradient-to-r ${lang.color} h-2 rounded-full" style="width: 35%"></div>
+                        </div>
+                        <div class="flex justify-between items-center text-[11px] font-bold text-slate-500">
+                            <span>التقدم</span>
+                            <span>35%</span>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function renderCEFRTabs() {
+            const tabsContainer = document.getElementById('cefr-tabs');
+            tabsContainer.innerHTML = '';
+
+            CEFR_LEVELS.forEach(lvl => {
+                const isSelected = userState.activeCEFR === lvl.id;
+                const btn = document.createElement('button');
+                btn.className = `px-5 py-2.5 rounded-2xl text-xs font-bold transition flex flex-col items-center ${isSelected ? 'bg-brand-600 text-white shadow-lg' : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800'}`;
+                btn.onclick = () => {
+                    userState.activeCEFR = lvl.id;
+                    renderCEFRTabs();
+                    renderUnits();
+                };
+                btn.innerHTML = `
+                    <span class="text-sm font-black">${lvl.id}</span>
+                    <span class="text-[10px] opacity-80">${lvl.name.split('-')[1].trim()}</span>
+                `;
+                tabsContainer.appendChild(btn);
+            });
+        }
+
+        function renderUnits() {
+            const container = document.getElementById('units-container');
+            container.innerHTML = '';
+
+            const langUnits = (COURSE_DATA[userState.activeLang] && COURSE_DATA[userState.activeLang][userState.activeCEFR]) || [
+                { id: `${userState.activeLang}_${userState.activeCEFR.toLowerCase()}_u1`, title: `الوحدة 1: المهارات الأساسية لمستوى ${userState.activeCEFR}`, desc: 'دروس تفاعلية مكثفة في المحادثة والقواعد والقراءة.', lessonsCount: 4 }
+            ];
+
+            langUnits.forEach((unit, idx) => {
+                const unitCard = document.createElement('div');
+                unitCard.className = "glass-card p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-md space-y-6";
+
+                let lessonsHTML = '';
+                for (let i = 1; i <= unit.lessonsCount; i++) {
+                    const lessonId = `${unit.id}_l${i}`;
+                    const isCompleted = userState.completedLessons.includes(lessonId);
+                    
+                    const lessonNames = [
+                        'درس 1: مفردات واستماع (Vocabulary & Audio)',
+                        'درس 2: قواعد وتطبيقات (Grammar & Practice)',
+                        'درس 3: قراءة وتفريغ صبيغ (Reading & Speaking)',
+                        'درس 4: اختبار المهارات الشامل (Unit Quiz)'
+                    ];
+
+                    lessonsHTML += `
+                        <div class="flex items-center justify-between p-4 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800/80 hover:border-brand-500/50 transition">
+                            <div class="flex items-center space-x-3 space-x-reverse">
+                                <div class="w-10 h-10 rounded-xl ${isCompleted ? 'bg-emerald-500 text-white' : 'bg-brand-500/10 text-brand-600'} flex items-center justify-center font-bold text-sm">
+                                    ${isCompleted ? '<i class="fa-solid fa-check"></i>' : i}
+                                </div>
+                                <div>
+                                    <h4 class="text-sm font-bold text-slate-800 dark:text-slate-200">${lessonNames[i-1] || `الدرس ${i}`}</h4>
+                                    <span class="text-xs text-slate-400">+20 XP • 5 دقائق</span>
+                                </div>
+                            </div>
+                            <button onclick="openLesson('${unit.id}', '${lessonId}', '${lessonNames[i-1]}')" class="px-4 py-2 ${isCompleted ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' : 'bg-brand-600 hover:bg-brand-700 text-white'} font-bold rounded-xl text-xs transition shadow-sm">
+                                ${isCompleted ? 'إعادة الدرس' : 'بدء الدرس'}
+                            </button>
+                        </div>
+                    `;
+                }
+
+                unitCard.innerHTML = `
+                    <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
+                        <div>
+                            <span class="text-xs font-bold text-brand-600 dark:text-brand-400">الوحدة ${idx + 1} - ${userState.activeCEFR}</span>
+                            <h3 class="text-xl font-extrabold text-slate-900 dark:text-white mt-1">${unit.title}</h3>
+                            <p class="text-xs text-slate-500 mt-1">${unit.desc}</p>
+                        </div>
+                        <div class="w-12 h-12 rounded-2xl bg-indigo-500/10 text-brand-600 flex items-center justify-center text-xl">
+                            <i class="fa-solid fa-book-bookmark"></i>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        ${lessonsHTML}
+                    </div>
+                `;
+                container.appendChild(unitCard);
+            });
+        }
+
+        // ==========================================
+        // INTERACTIVE LESSON MODAL LOGIC
+        // ==========================================
+        function openLesson(unitId, lessonId, lessonTitle) {
+            const modal = document.getElementById('lesson-modal');
+            const langObj = LANGUAGES[userState.activeLang];
+            
+            document.getElementById('lesson-modal-flag').innerText = langObj.flag;
+            document.getElementById('lesson-modal-title').innerText = lessonTitle;
+            document.getElementById('lesson-modal-unit').innerText = `المستوى ${userState.activeCEFR}`;
+
+            const contentContainer = document.getElementById('lesson-modal-content');
+
+            // Dynamic interactive content based on language
+            const flashcards = {
+                en: [
+                    { word: 'Hello', translation: 'مرحباً', example: 'Hello, how are you?' },
+                    { word: 'Thank you', translation: 'شكراً لك', example: 'Thank you very much!' },
+                    { word: 'Goodbye', translation: 'مع السلامة', example: 'Goodbye, see you tomorrow.' }
+                ],
+                fr: [
+                    { word: 'Bonjour', translation: 'صباح الخير / مرحباً', example: 'Bonjour tout le monde!' },
+                    { word: 'Merci', translation: 'شكراً', example: 'Merci beaucoup!' },
+                    { word: 'Au revoir', translation: 'إلى اللقاء', example: 'Au revoir et à bientôt.' }
+                ],
+                de: [
+                    { word: 'Guten Tag', translation: 'يوم سعيد / مرحباً', example: 'Guten Tag, wie gehts?' },
+                    { word: 'Danke', translation: 'شكراً', example: 'Vielen Dank!' },
+                    { word: 'Tschüss', translation: 'مع السلامة', example: 'Tschüss, bis später!' }
+                ],
+                it: [
+                    { word: 'Ciao', translation: 'مرحباً / باي', example: 'Ciao, come stai?' },
+                    { word: 'Grazie', translation: 'شكراً', example: 'Grazie mille!' },
+                    { word: 'Arrivederci', translation: 'إلى اللقاء', example: 'Arrivederci a presto!' }
+                ],
+                es: [
+                    { word: 'Hola', translation: 'مرحباً', example: 'Hola, ¿qué tal?' },
+                    { word: 'Gracias', translation: 'شكراً', example: '¡Muchas gracias!' },
+                    { word: 'Adiós', translation: 'مع السلامة', example: 'Adiós, hasta luego.' }
+                ]
+            };
+
+            const cards = flashcards[userState.activeLang] || flashcards.en;
+
+            let flashcardHTML = cards.map(c => `
+                <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                    <div>
+                        <div class="flex items-center space-x-2 space-x-reverse">
+                            <span class="text-base font-black text-slate-900 dark:text-white latin-font">${c.word}</span>
+                            <button onclick="speakText('${c.word}')" class="text-brand-600 hover:text-brand-700 p-1" title="استمع للنطق">
+                                <i class="fa-solid fa-volume-high"></i>
+                            </button>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1">${c.translation}</p>
+                        <p class="text-[11px] text-slate-400 italic mt-0.5 latin-font">"${c.example}"</p>
+                    </div>
+                </div>
+            `).join('');
+
+            contentContainer.innerHTML = `
+                <div class="space-y-4">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">1. استمع وتدرب على الكلمات (Flashcards)</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        ${flashcardHTML}
+                    </div>
+                </div>
+
+                <div class="space-y-3 pt-4 border-t border-slate-200 dark:border-slate-800">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">2. اختبار تفاعلي سريع</h4>
+                    <p class="text-sm font-bold text-slate-800 dark:text-slate-200">ما المعنى الصحيح لـ "<span class="latin-font text-brand-600">${cards[0].word}</span>"؟</p>
+                    <div class="grid grid-cols-2 gap-3" id="lesson-quiz-options">
+                        <button onclick="checkLessonAnswer(this, true, '${lessonId}')" class="p-3 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-brand-50 hover:border-brand-500 transition">${cards[0].translation}</button>
+                        <button onclick="checkLessonAnswer(this, false, '${lessonId}')" class="p-3 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-brand-50 hover:border-brand-500 transition">مساء الخير</button>
+                    </div>
+                </div>
+            `;
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeLessonModal() {
+            document.getElementById('lesson-modal').classList.add('hidden');
+        }
+
+        function checkLessonAnswer(btn, isCorrect, lessonId) {
+            if (isCorrect) {
+                btn.className = "p-3 rounded-xl bg-emerald-500 text-white font-bold text-xs shadow-lg transition";
+                showToast("إجابة صحيحة! +20 XP");
+                confetti({ particleCount: 50, spread: 60, origin: { y: 0.7 } });
+
+                if (!userState.completedLessons.includes(lessonId)) {
+                    userState.completedLessons.push(lessonId);
+                    userState.xp += 20;
+                    userState.streak += 1;
+                    saveState();
+                }
+
+                setTimeout(() => {
+                    closeLessonModal();
+                    renderUnits();
+                }, 1200);
+            } else {
+                btn.className = "p-3 rounded-xl bg-red-500 text-white font-bold text-xs shadow-lg transition";
+                showToast("إجابة خاطئة، حاول مرة أخرى", "error");
+            }
+        }
+
+        // ==========================================
+        // PLACEMENT TEST ENGINE
+        // ==========================================
+        let currentPlacementLang = 'en';
+        let currentPlacementStep = 0;
+        let placementScore = 0;
+
+        function setPlacementLang(lang) {
+            currentPlacementLang = lang;
+            currentPlacementStep = 0;
+            placementScore = 0;
+
+            document.querySelectorAll('.placement-lang-btn').forEach(btn => {
+                if (btn.dataset.lang === lang) {
+                    btn.className = "placement-lang-btn px-4 py-2 rounded-xl text-xs font-bold transition bg-brand-600 text-white shadow";
+                } else {
+                    btn.className = "placement-lang-btn px-4 py-2 rounded-xl text-xs font-bold transition text-slate-600 dark:text-slate-300";
+                }
+            });
+
+            renderPlacementQuestion();
+        }
+
+        function initPlacementTest() {
+            setPlacementLang('en');
+        }
+
+        function renderPlacementQuestion() {
+            const questions = PLACEMENT_QUESTIONS[currentPlacementLang];
+            const q = questions[currentPlacementStep];
+            const box = document.getElementById('placement-quiz-box');
+            document.getElementById('placement-step-indicator').innerText = `السؤال ${currentPlacementStep + 1} من ${questions.length}`;
+
+            if (!q) return;
+
+            let html = `<p class="text-base font-bold text-slate-900 dark:text-white mb-4">${q.q}</p>`;
+
+            if (q.type === 'choice' || q.type === 'blank') {
+                html += `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">`;
+                q.options.forEach((opt, idx) => {
+                    html += `<button onclick="selectPlacementOption(${idx})" class="placement-opt-btn p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-bold text-right hover:bg-brand-50 dark:hover:bg-slate-800 transition text-slate-800 dark:text-slate-200" data-idx="${idx}">${opt}</button>`;
+                });
+                html += `</div>`;
+            } else if (q.type === 'audio') {
+                html += `
+                    <div class="flex items-center space-x-3 space-x-reverse mb-4">
+                        <button onclick="speakText('${q.phrase}', '${LANGUAGES[currentPlacementLang].code}')" class="px-4 py-2 bg-brand-600 text-white rounded-xl text-xs font-bold flex items-center space-x-2 space-x-reverse shadow">
+                            <i class="fa-solid fa-volume-high"></i>
+                            <span>تشغيل الصوت</span>
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                `;
+                q.options.forEach((opt, idx) => {
+                    html += `<button onclick="selectPlacementOption(${idx})" class="placement-opt-btn p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-bold text-right hover:bg-brand-50 dark:hover:bg-slate-800 transition text-slate-800 dark:text-slate-200" data-idx="${idx}">${opt}</button>`;
+                });
+                html += `</div>`;
+            } else if (q.type === 'reorder') {
+                html += `
+                    <div class="p-4 rounded-xl bg-slate-100 dark:bg-slate-800 text-center mb-4">
+                        <span class="text-sm font-bold text-brand-600 latin-font">${q.phraseOrder.join(' / ')}</span>
+                    </div>
+                    <input type="text" id="reorder-input" class="w-full p-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-bold latin-font" placeholder="اكتب الجملة مرتبة هنا...">
+                `;
+            }
+
+            box.innerHTML = html;
+        }
+
+        let selectedPlacementOpt = null;
+        function selectPlacementOption(idx) {
+            selectedPlacementOpt = idx;
+            document.querySelectorAll('.placement-opt-btn').forEach(btn => {
+                if (parseInt(btn.dataset.idx) === idx) {
+                    btn.className = "placement-opt-btn p-3.5 rounded-xl bg-brand-600 text-white text-xs font-bold text-right shadow transition";
+                } else {
+                    btn.className = "placement-opt-btn p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-bold text-right hover:bg-brand-50 dark:hover:bg-slate-800 transition text-slate-800 dark:text-slate-200";
+                }
+            });
+        }
+
+        function nextPlacementQuestion() {
+            const questions = PLACEMENT_QUESTIONS[currentPlacementLang];
+            const q = questions[currentPlacementStep];
+
+            if (q.type === 'reorder') {
+                const inputVal = document.getElementById('reorder-input').value.trim();
+                if (inputVal.toLowerCase() === q.ans.toLowerCase()) {
+                    placementScore++;
+                }
+            } else {
+                if (selectedPlacementOpt === q.ans) {
+                    placementScore++;
+                }
+            }
+
+            selectedPlacementOpt = null;
+            currentPlacementStep++;
+
+            if (currentPlacementStep < questions.length) {
+                renderPlacementQuestion();
+            } else {
+                // Determine placement result
+                let assignedLevel = 'A1';
+                if (placementScore >= 4) assignedLevel = 'B2';
+                else if (placementScore >= 3) assignedLevel = 'B1';
+                else if (placementScore >= 2) assignedLevel = 'A2';
+
+                userState.langLevels[currentPlacementLang] = assignedLevel;
+                userState.activeLang = currentPlacementLang;
+                userState.activeCEFR = assignedLevel;
+                userState.xp += 50;
+                saveState();
+
+                confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+                
+                const box = document.getElementById('placement-quiz-box');
+                box.innerHTML = `
+                    <div class="text-center space-y-4 py-6">
+                        <div class="w-16 h-16 rounded-full bg-emerald-500/10 text-emerald-500 flex items-center justify-center text-3xl mx-auto">
+                            <i class="fa-solid fa-award"></i>
+                        </div>
+                        <h3 class="text-2xl font-black text-slate-900 dark:text-white">مبروك! أتممت الاختبار بنجاح</h3>
+                        <p class="text-sm text-slate-500">المستوى الموصى به لك في ${LANGUAGES[currentPlacementLang].name} هو:</p>
+                        <div class="inline-block px-6 py-2 rounded-2xl bg-brand-600 text-white text-2xl font-black shadow-lg">
+                            ${assignedLevel}
+                        </div>
+                        <div class="pt-4">
+                            <button onclick="switchTab('courses')" class="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs transition shadow-md">
+                                الانقال إلى المنهاج ودروس ${assignedLevel}
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // ==========================================
+        // SMART TRANSLATOR ENGINE
+        // ==========================================
+        function performSmartTranslate() {
+            const text = document.getElementById('trans-input').value.trim();
+            const targetLang = document.getElementById('trans-target-lang').value;
+            const outputEl = document.getElementById('trans-output');
+
+            if (!text) {
+                showToast('يرجى كتابة نص للترجمة أولاً', 'error');
+                return;
+            }
+
+            // High quality simulated translation mock
+            const dictionary = {
+                'hello': { ar: 'مرحباً', fr: 'Bonjour', de: 'Hallo', it: 'Ciao', es: 'Hola' },
+                'welcome': { ar: 'أهلاً وسهلاً', fr: 'Bienvenue', de: 'Willkommen', it: 'Benvenuto', es: 'Bienvenido' },
+                'thank you': { ar: 'شكراً لك', fr: 'Merci', de: 'Danke', it: 'Grazie', es: 'Gracias' },
+                'learning': { ar: 'التعلم', fr: 'Apprentissage', de: 'Lernen', it: 'Apprendimento', es: 'Aprendizaje' }
+            };
+
+            const lower = text.toLowerCase();
+            let result = dictionary[lower] ? dictionary[lower][targetLang] : null;
+
+            if (!result) {
+                // General smart phrasing fallback
+                result = `[ترجمة سياقية (${LANGUAGES[targetLang]?.name || targetLang})]: ${text}`;
+            }
+
+            outputEl.innerText = result;
+            showToast('تمت الترجمة بنجاح');
+            speakText(result, LANGUAGES[targetLang]?.code || 'en-US');
+        }
+
+        function speakTranslationOutput() {
+            const text = document.getElementById('trans-output').innerText;
+            const targetLang = document.getElementById('trans-target-lang').value;
+            if (text && text !== 'النتيجة ستظهر هنا...') {
+                speakText(text, LANGUAGES[targetLang]?.code || 'en-US');
+            }
+        }
+
+        // ==========================================
+        // ACHIEVEMENTS & PROFILE RENDERERS
+        // ==========================================
+        const BADGES_DATA = [
+            { id: 'b1', title: 'الانطلاقة الأولى', desc: 'إكمال أول درس بنجاح في المنصة', icon: 'fa-rocket', color: 'text-blue-500' },
+            { id: 'b2', title: 'حماسة متواصلة', desc: 'الحفاظ على سلسلة 3 أيام متتالية', icon: 'fa-fire', color: 'text-amber-500' },
+            { id: 'b3', title: 'خبير القواعد', desc: 'إجتياز 5 اختيارات قواعد بدون أخطاء', icon: 'fa-brain', color: 'text-purple-500' },
+            { id: 'b4', title: 'متعدد اللغات', desc: 'بدء التعلم في لغتين مختلفين على الأقل', icon: 'fa-globe', color: 'text-emerald-500' },
+            { id: 'b5', title: 'بطل المستويات', desc: 'الوصول إلى مستوى B2 في أي لغة', icon: 'fa-crown', color: 'text-yellow-500' }
+        ];
+
+        function renderBadges() {
+            const grid = document.getElementById('badges-grid');
+            grid.innerHTML = '';
+
+            BADGES_DATA.forEach(b => {
+                const unlocked = userState.badges.includes(b.id);
+                const card = document.createElement('div');
+                card.className = `glass-card p-6 rounded-3xl border ${unlocked ? 'border-brand-500/50' : 'border-slate-200 dark:border-slate-800 opacity-60'} flex items-center space-x-4 space-x-reverse`;
+                card.innerHTML = `
+                    <div class="w-14 h-14 rounded-2xl ${unlocked ? 'bg-brand-500/10' : 'bg-slate-200 dark:bg-slate-800'} ${b.color} flex items-center justify-center text-2xl shadow-inner">
+                        <i class="fa-solid ${b.icon}"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center space-x-2 space-x-reverse">
+                            <h4 class="text-base font-bold text-slate-900 dark:text-white">${b.title}</h4>
+                            ${unlocked ? '<span class="text-[10px] bg-emerald-500 text-white px-2 py-0.5 rounded-full font-bold">مكتسب</span>' : ''}
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1">${b.desc}</p>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function renderProfileStats() {
+            const container = document.getElementById('profile-lang-levels');
+            container.innerHTML = '';
+
+            Object.keys(LANGUAGES).forEach(key => {
+                const lang = LANGUAGES[key];
+                const lvl = userState.langLevels[key] || 'A1';
+
+                container.innerHTML += `
+                    <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-900">
+                        <div class="flex items-center space-x-3 space-x-reverse">
+                            <span class="text-2xl">${lang.flag}</span>
+                            <span class="font-bold text-slate-800 dark:text-slate-200 text-xs">${lang.name}</span>
+                        </div>
+                        <span class="px-3 py-1 rounded-full bg-brand-600 text-white font-extrabold text-xs">${lvl}</span>
+                    </div>
+                `;
+            });
+        }
+
+        function resetData() {
+            if (confirm("هل أنت تأكد من إعادة ضبط كافة البيانات والتقدم؟")) {
+                localStorage.removeItem('smeias_user_state');
+                location.reload();
+            }
+        }
+    </script>
+</body>
+</html>
